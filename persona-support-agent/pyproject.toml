@@ -1,0 +1,14 @@
+[tool.fastapi]
+entrypoint = "main:app"
+
+[project]
+name = "persona-support-agent"
+version = "1.0.0"
+description = "Persona-Adaptive Customer Support Agent using Multi-Agent AI Architecture"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "openai>=1.30.0",
+    "python-dotenv>=1.0.0",
+]

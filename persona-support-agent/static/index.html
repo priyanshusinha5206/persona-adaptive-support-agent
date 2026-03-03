@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Persona-Adaptive Support Agent</title>
+    <meta name="description"
+        content="AI-powered customer support with persona detection, KB retrieval, and tone-adaptive responses." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ── Design Tokens ──────────────────────────────────── */
+        :root {
+            --bg-deep: #07090f;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.08);
+            --purple: #9b5de5;
+            --blue: #4dabf7;
+            --teal: #20c997;
+            --orange: #f76707;
+            --red: #fa5252;
+            --text: #e9ecef;
+            --muted: #868e96;
+            --chat-user: #1c1f2b;
+            --chat-ai: #12141f;
+            --radius: 16px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ── Reset ──────────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(ellipse 80% 60% at 10% 0%, rgba(155, 93, 229, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 90% 100%, rgba(32, 201, 151, 0.08) 0%, transparent 60%);
+        }
+
+        /* ── Header ─────────────────────────────────────────── */
+        header {
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            background: rgba(7, 9, 15, 0.8);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--purple), var(--teal));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        header p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .mode-badge {
+            margin-left: auto;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+        }
+
+        .mode-badge.live {
+            background: rgba(32, 201, 151, .15);
+            color: var(--teal);
+            border: 1px solid rgba(32, 201, 151, .3);
+        }
+
+        .mode-badge.mock {
+            background: rgba(247, 103, 7, .15);
+            color: var(--orange);
+            border: 1px solid rgba(247, 103, 7, .3);
+        }
+
+        /* ── Main layout ────────────────────────────────────── */
+        main {
+            flex: 1;
+            display: flex;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 16px;
+            gap: 20px;
+        }
+
+        /* ── Chat panel ─────────────────────────────────────── */
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            min-height: 0;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 16px;
+            max-height: calc(100vh - 280px);
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        /* ── Message bubbles ─────────────────────────────────── */
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeUp .3s ease forwards;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .avatar.user {
+            background: linear-gradient(135deg, #4dabf7, #a855f7);
+        }
+
+        .avatar.ai {
+            background: linear-gradient(135deg, var(--purple), var(--teal));
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            line-height: 1.65;
+            position: relative;
+        }
+
+        .message.user .bubble {
+            background: linear-gradient(135deg, #1e2d4a, #1a1e35);
+            border: 1px solid rgba(77, 171, 247, .2);
+            border-top-right-radius: 4px;
+        }
+
+        .message.ai .bubble {
+            background: var(--chat-ai);
+            border: 1px solid var(--border);
+            border-top-left-radius: 4px;
+        }
+
+        .message.escalated .bubble {
+            border-color: rgba(250, 82, 82, .4);
+            background: rgba(250, 82, 82, .06);
+        }
+
+        /* ── Persona chips ───────────────────────────────────── */
+        .persona-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .chip.technical {
+            background: rgba(77, 171, 247, .15);
+            color: var(--blue);
+            border: 1px solid rgba(77, 171, 247, .3);
+        }
+
+        .chip.frustrated {
+            background: rgba(250, 82, 82, .15);
+            color: var(--red);
+            border: 1px solid rgba(250, 82, 82, .3);
+        }
+
+        .chip.business {
+            background: rgba(155, 93, 229, .15);
+            color: var(--purple);
+            border: 1px solid rgba(155, 93, 229, .3);
+        }
+
+        .chip.escalated {
+            background: rgba(247, 103, 7, .15);
+            color: var(--orange);
+            border: 1px solid rgba(247, 103, 7, .3);
+        }
+
+        /* ── Scores row ──────────────────────────────────────── */
+        .scores {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .score-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .score-dot.high {
+            background: var(--teal);
+        }
+
+        .score-dot.med {
+            background: var(--orange);
+        }
+
+        .score-dot.low {
+            background: var(--red);
+        }
+
+        /* ── Input area ─────────────────────────────────────── */
+        .input-area {
+            margin-top: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            backdrop-filter: blur(12px);
+        }
+
+        .quick-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .quick-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: inherit;
+        }
+
+        .quick-btn:hover {
+            background: rgba(155, 93, 229, .15);
+            border-color: var(--purple);
+            color: var(--text);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        textarea {
+            flex: 1;
+            background: rgba(0, 0, 0, .3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            padding: 12px 16px;
+            resize: none;
+            min-height: 52px;
+            max-height: 140px;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        textarea:focus {
+            border-color: var(--purple);
+        }
+
+        textarea::placeholder {
+            color: var(--muted);
+        }
+
+        button#sendBtn {
+            padding: 12px 22px;
+            background: linear-gradient(135deg, var(--purple), #6d28d9);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity .2s, transform .1s;
+            white-space: nowrap;
+        }
+
+        button#sendBtn:hover {
+            opacity: .9;
+        }
+
+        button#sendBtn:active {
+            transform: scale(.97);
+        }
+
+        button#sendBtn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        /* ── Info panel ──────────────────────────────────────── */
+        .info-panel {
+            width: 260px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            backdrop-filter: blur(12px);
+        }
+
+        .card h3 {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .stat-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-val {
+            font-weight: 600;
+        }
+
+        .bar-wrap {
+            background: rgba(255, 255, 255, .06);
+            border-radius: 4px;
+            height: 5px;
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        .bar {
+            height: 5px;
+            border-radius: 4px;
+            transition: width .6s ease;
+        }
+
+        .agent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .agent-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .agent-icon {
+            font-size: 18px;
+        }
+
+        .agent-status {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .agent-status.idle {
+            color: var(--muted);
+        }
+
+        .agent-status.running {
+            color: var(--orange);
+        }
+
+        .agent-status.done {
+            color: var(--teal);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(155, 93, 229, .3);
+            border-top-color: var(--purple);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Responsive ─────────────────────────────────────── */
+        @media (max-width: 768px) {
+            main {
+                flex-direction: column;
+            }
+
+            .info-panel {
+                width: 100%;
+            }
+
+            .messages {
+                max-height: 55vh;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">🤖</div>
+        <div>
+            <h1>Persona Support Agent</h1>
+            <p>Multi-agent AI · Tone-adaptive · Real-time escalation</p>
+        </div>
+        <span id="modeBadge" class="mode-badge mock">Checking…</span>
+    </header>
+
+    <main>
+        <!-- Chat panel -->
+        <div class="chat-panel">
+            <div class="messages" id="messages">
+                <div class="message ai">
+                    <div class="avatar ai">🤖</div>
+                    <div class="bubble">
+                        <strong>Welcome!</strong> I'm your Persona-Adaptive Support Agent powered by a multi-agent AI
+                        pipeline.
+                        I'll detect your communication style, search our knowledge base, and reply in the right tone for
+                        you.<br><br>
+                        Try asking about an API error, pricing, or any support question!
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="quick-buttons">
+                    <button class="quick-btn" onclick="fillInput('I\'m getting a 429 error in my API calls')">⚡ 429
+                        Error</button>
+                    <button class="quick-btn"
+                        onclick="fillInput('Your app is completely broken!!! I need a human NOW')">😡 Escalate</button>
+                    <button class="quick-btn" onclick="fillInput('Do you provide enterprise SLA guarantees?')">💼
+                        Enterprise SLA</button>
+                    <button class="quick-btn" onclick="fillInput('How do I enable 2FA on my account?')">🔐 2FA
+                        Setup</button>
+                    <button class="quick-btn" onclick="fillInput('I want to request a refund for my last payment')">💳
+                        Refund</button>
+                    <button class="quick-btn"
+                        onclick="fillInput('How do I configure webhook signatures for HMAC verification?')">🔗
+                        Webhooks</button>
+                </div>
+                <div class="input-row">
+                    <textarea id="msgInput" rows="2" placeholder="Type your support message…"
+                        onkeydown="handleKey(event)"></textarea>
+                    <button id="sendBtn" onclick="sendMessage()">Send →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info panel -->
+        <div class="info-panel">
+            <div class="card">
+                <h3>Agent Pipeline</h3>
+                <div class="agent-list" id="agentList">
+                    <div class="agent-item"><span class="agent-icon">🧠</span><span>Persona Agent</span><span
+                            class="agent-status idle" id="agent-persona">—</span></div>
+                    <div class="agent-item"><span class="agent-icon">🔍</span><span>Retrieval Agent</span><span
+                            class="agent-status idle" id="agent-retrieval">—</span></div>
+                    <div class="agent-item"><span class="agent-icon">✍️</span><span>Response Agent</span><span
+                            class="agent-status idle" id="agent-response">—</span></div>
+                    <div class="agent-item"><span class="agent-icon">🎯</span><span>Critic Agent</span><span
+                            class="agent-status idle" id="agent-critic">—</span></div>
+                    <div class="agent-item"><span class="agent-icon">🚨</span><span>Escalation Agent</span><span
+                            class="agent-status idle" id="agent-escalation">—</span></div>
+                </div>
+            </div>
+
+            <div class="card" id="critiqueCard" style="display:none">
+                <h3>Last Response Quality</h3>
+                <div id="critiqueBody"></div>
+            </div>
+
+            <div class="card">
+                <h3>Session Stats</h3>
+                <div class="stat-row"><span>Messages</span><span class="stat-val" id="statMsgs">0</span></div>
+                <div class="stat-row"><span>Escalations</span><span class="stat-val" id="statEsc">0</span></div>
+                <div class="stat-row"><span>Last Persona</span><span class="stat-val" id="statPersona">—</span></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API = '';  // same origin
+        let msgCount = 0, escCount = 0;
+
+        // ── Health check ───────────────────────────────────────
+        async function checkHealth() {
+            try {
+                const r = await fetch(`${API}/health`);
+                const d = await r.json();
+                const badge = document.getElementById('modeBadge');
+                if (d.mock_mode) {
+                    badge.textContent = 'Mock Mode';
+                    badge.className = 'mode-badge mock';
+                } else {
+                    badge.textContent = '⬤ Live — ' + d.model;
+                    badge.className = 'mode-badge live';
+                }
+            } catch { }
+        }
+        checkHealth();
+
+        // ── Quick fill ─────────────────────────────────────────
+        function fillInput(text) {
+            document.getElementById('msgInput').value = text;
+            document.getElementById('msgInput').focus();
+        }
+
+        // ── Enter to send ──────────────────────────────────────
+        function handleKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        }
+
+        // ── Persona label → label/color ───────────────────────
+        const PERSONA_META = {
+            technical_expert: { label: '⚙️ Technical Expert', cls: 'technical' },
+            frustrated_user: { label: '😤 Frustrated User', cls: 'frustrated' },
+            business_executive: { label: '💼 Business Executive', cls: 'business' },
+        };
+
+        // ── Agent animation helpers ────────────────────────────
+        function setAgentStatus(id, status) {
+            const el = document.getElementById(`agent-${id}`);
+            if (!el) return;
+            el.className = `agent-status ${status}`;
+            el.textContent = status === 'running' ? '●' : status === 'done' ? '✓' : '—';
+        }
+        function resetAgents() {
+            ['persona', 'retrieval', 'response', 'critic', 'escalation'].forEach(a => setAgentStatus(a, 'idle'));
+        }
+
+        async function animatePipeline(isEscalated) {
+            const steps = ['persona', 'escalation', 'retrieval', 'response', 'critic'];
+            for (const step of steps) {
+                setAgentStatus(step, 'running');
+                await new Promise(r => setTimeout(r, 280));
+                setAgentStatus(step, 'done');
+                if (step === 'escalation' && isEscalated) break;
+            }
+        }
+
+        // ── Critique panel ─────────────────────────────────────
+        function showCritique(critique) {
+            const card = document.getElementById('critiqueCard');
+            const body = document.getElementById('critiqueBody');
+            card.style.display = 'block';
+
+            const scoreHTML = (label, val) => {
+                const cls = val >= 8 ? 'high' : val >= 6 ? 'med' : 'low';
+                const pct = (val / 10 * 100).toFixed(0);
+                return `<div class="stat-row">
+        <span>${label}</span>
+        <div class="bar-wrap"><div class="bar" style="width:${pct}%;background:${cls === 'high' ? '#20c997' : cls === 'med' ? '#f76707' : '#fa5252'}"></div></div>
+        <span class="stat-val">${val}/10</span>
+      </div>`;
+            };
+
+            const riskColor = { Low: '#20c997', Medium: '#f76707', High: '#fa5252' };
+            body.innerHTML = `
+      ${scoreHTML('Alignment', critique.semantic_alignment)}
+      ${scoreHTML('Tone', critique.tone_correctness)}
+      ${scoreHTML('Helpfulness', critique.helpfulness)}
+      <div class="stat-row"><span>Hallucination Risk</span>
+        <span class="stat-val" style="color:${riskColor[critique.hallucination_risk]}">${critique.hallucination_risk}</span>
+      </div>
+      ${critique.suggestions ? `<p style="font-size:11px;color:#868e96;margin-top:8px">💡 ${critique.suggestions}</p>` : ''}
+    `;
+        }
+
+        // ── Render message ─────────────────────────────────────
+        function appendMessage(role, content, meta) {
+            const msgs = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = `message ${role}${meta?.escalated ? ' escalated' : ''}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = `avatar ${role}`;
+            avatar.textContent = role === 'user' ? '👤' : '🤖';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+
+            if (meta?.persona && role === 'ai') {
+                const pm = PERSONA_META[meta.persona] || {};
+                const chips = `<div class="persona-chips">
+        <span class="chip ${pm.cls}">${pm.label || meta.persona}</span>
+        ${meta.escalated ? '<span class="chip escalated">🚨 Escalated</span>' : ''}
+      </div>`;
+                bubble.innerHTML = chips;
+            }
+
+            const textEl = document.createElement('p');
+            textEl.style.whiteSpace = 'pre-wrap';
+            textEl.textContent = content;
+            bubble.appendChild(textEl);
+
+            div.appendChild(avatar);
+            div.appendChild(bubble);
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+            return bubble;
+        }
+
+        // ── Typing indicator ───────────────────────────────────
+        function addTyping() {
+            const msgs = document.getElementById('messages');
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            div.id = 'typing';
+            div.innerHTML = `<div class="avatar ai">🤖</div>
+      <div class="bubble" style="padding:14px 20px">
+        <span class="spinner"></span> <span style="color:#868e96;font-size:13px"> Processing pipeline…</span>
+      </div>`;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+        function removeTyping() {
+            const t = document.getElementById('typing');
+            if (t) t.remove();
+        }
+
+        // ── Main send ──────────────────────────────────────────
+        async function sendMessage() {
+            const input = document.getElementById('msgInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            input.value = '';
+            document.getElementById('sendBtn').disabled = true;
+
+            appendMessage('user', msg, {});
+            addTyping();
+            resetAgents();
+
+            try {
+                const resp = await fetch(`${API}/support`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg }),
+                });
+
+                const data = await resp.json();
+                const isEscalated = data.status === 'escalated';
+
+                // Animate pipeline
+                await animatePipeline(isEscalated);
+                removeTyping();
+
+                msgCount++;
+                document.getElementById('statMsgs').textContent = msgCount;
+
+                if (isEscalated) {
+                    escCount++;
+                    document.getElementById('statEsc').textContent = escCount;
+                    document.getElementById('statPersona').textContent = formatPersona(data.handoff?.detected_persona);
+                    appendMessage('ai', data.message_to_customer, {
+                        persona: data.handoff?.detected_persona,
+                        escalated: true,
+                    });
+                } else {
+                    document.getElementById('statPersona').textContent = formatPersona(data.persona);
+                    appendMessage('ai', data.reply, { persona: data.persona });
+                    if (data.critique) showCritique(data.critique);
+                }
+            } catch (err) {
+                removeTyping();
+                resetAgents();
+                appendMessage('ai', '⚠️ Connection error. Make sure the FastAPI server is running at http://127.0.0.1:8000', {});
+            }
+
+            document.getElementById('sendBtn').disabled = false;
+            input.focus();
+        }
+
+        function formatPersona(p) {
+            return { technical_expert: 'Technical', frustrated_user: 'Frustrated', business_executive: 'Executive' }[p] || '—';
+        }
+    </script>
+</body>
+
+</html>

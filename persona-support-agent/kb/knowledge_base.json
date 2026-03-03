@@ -1,0 +1,243 @@
+[
+    {
+        "id": "password-reset",
+        "title": "Password Reset",
+        "tags": [
+            "password",
+            "login",
+            "forgot",
+            "reset",
+            "account",
+            "signin",
+            "sign in"
+        ],
+        "content": "If you forgot your password, click 'Forgot Password' on the login screen. You will receive an email link within 2 minutes to reset your password. The link expires after 30 minutes. If you don't receive the email, check your spam folder or contact support. For SSO-based accounts, contact your organization admin to reset credentials."
+    },
+    {
+        "id": "api-rate-limits",
+        "title": "API Rate Limits / 429 Error",
+        "tags": [
+            "429",
+            "rate limit",
+            "too many requests",
+            "throttle",
+            "api",
+            "error",
+            "requests per second",
+            "rps",
+            "quota"
+        ],
+        "content": "A 429 error means you have exceeded your API rate limit. Solutions: (1) Reduce request frequency by adding delays between calls. (2) Implement exponential backoff with jitter: start with 1s delay, double on each retry up to 60s. (3) Check your plan limits in the dashboard under Settings > API Usage. Free plan: 100 req/min. Pro plan: 1000 req/min. Enterprise: custom. (4) Use request batching where possible. (5) Cache responses for repeated identical queries. If you need higher limits, upgrade your plan or contact sales for Enterprise."
+    },
+    {
+        "id": "pricing-plans",
+        "title": "Pricing and Plans",
+        "tags": [
+            "pricing",
+            "price",
+            "plan",
+            "cost",
+            "subscription",
+            "free",
+            "pro",
+            "enterprise",
+            "tier",
+            "billing",
+            "upgrade"
+        ],
+        "content": "We offer three plans: (1) Free: Up to 100 API calls/month, community support, 1 project. (2) Pro ($49/month): 50,000 API calls/month, priority email support, unlimited projects, analytics dashboard, webhook access. (3) Enterprise (custom pricing): Unlimited API calls, 99.9% SLA uptime guarantee, dedicated account manager, custom integrations, SSO, SOC 2 compliance, on-premise deployment option. Annual billing saves 20% on all paid plans. Visit pricing.example.com to compare plans."
+    },
+    {
+        "id": "refund-policy",
+        "title": "Refund Policy",
+        "tags": [
+            "refund",
+            "money back",
+            "cancel",
+            "cancellation",
+            "charge",
+            "billing error",
+            "dispute",
+            "chargeback"
+        ],
+        "content": "Refunds are available within 7 days of purchase if you have not exceeded 10% of usage limits. To request a refund: (1) Go to Settings > Billing > Request Refund. (2) Select purchase and reason. (3) Refunds are processed within 5-7 business days back to the original payment method. Annual plan refunds are prorated. Enterprise contracts follow the terms in your signed agreement. For billing errors or unauthorized charges, contact billing@example.com immediately."
+    },
+    {
+        "id": "enterprise-sla",
+        "title": "Enterprise SLA and Uptime",
+        "tags": [
+            "sla",
+            "uptime",
+            "enterprise",
+            "availability",
+            "downtime",
+            "reliability",
+            "99.9",
+            "service level",
+            "agreement"
+        ],
+        "content": "Enterprise plans include a 99.9% monthly uptime SLA (maximum 43.8 minutes downtime/month). For uptime below SLA: 99.0-99.9% → 10% credit, 95.0-99.0% → 25% credit, below 95% → 50% credit. Credits are applied to next billing cycle. Your dedicated account manager provides 24/7 incident support. Real-time status updates at status.example.com. SLA credits must be requested within 30 days of the incident."
+    },
+    {
+        "id": "account-deletion",
+        "title": "Account Deletion and Data Removal",
+        "tags": [
+            "delete account",
+            "remove data",
+            "close account",
+            "gdpr",
+            "right to be forgotten",
+            "data deletion",
+            "terminate"
+        ],
+        "content": "To delete your account: Settings > Account > Delete Account. This permanently deletes all your data within 30 days per GDPR requirements. Before deletion: export your data via Settings > Data Export. Note: cancelled subscriptions remain active until the billing period ends. Enterprise account deletion requires approval from your account manager. Deleted accounts cannot be recovered."
+    },
+    {
+        "id": "two-factor-auth",
+        "title": "Two-Factor Authentication (2FA)",
+        "tags": [
+            "2fa",
+            "two factor",
+            "authentication",
+            "mfa",
+            "multi factor",
+            "otp",
+            "authenticator",
+            "security",
+            "totp"
+        ],
+        "content": "Enable 2FA: Settings > Security > Two-Factor Authentication. We support: (1) Authenticator apps (Google Authenticator, Authy). (2) SMS OTP. (3) Hardware keys (YubiKey) for Enterprise. Setup: scan the QR code with your authenticator app and enter the 6-digit code to confirm. Save your backup codes in a safe place. If you lose access: use backup codes or contact support with account verification. Enterprise: admins can enforce 2FA for all team members."
+    },
+    {
+        "id": "api-sdk-setup",
+        "title": "API and SDK Setup Guide",
+        "tags": [
+            "sdk",
+            "api key",
+            "integration",
+            "setup",
+            "install",
+            "python",
+            "javascript",
+            "node",
+            "curl",
+            "authentication",
+            "bearer"
+        ],
+        "content": "Get started: (1) Get your API key from Dashboard > Settings > API Keys. (2) Install SDK: Python: pip install example-sdk, Node: npm install @example/sdk. (3) Initialize: Python: client = ExampleClient(api_key='YOUR_KEY'), Node: const client = new ExampleClient({ apiKey: 'YOUR_KEY' }). (4) Make your first call: response = client.query(message='Hello'). API keys should be stored in environment variables, never hardcoded. Rotate keys in the dashboard if compromised. Rate limits apply per key."
+    },
+    {
+        "id": "webhooks",
+        "title": "Webhooks and Event Notifications",
+        "tags": [
+            "webhook",
+            "event",
+            "notification",
+            "callback",
+            "endpoint",
+            "payload",
+            "signature",
+            "hmac"
+        ],
+        "content": "Webhooks push real-time event notifications to your endpoint. Setup: Dashboard > Settings > Webhooks > Add Endpoint. Enter your HTTPS URL and select events to subscribe to. We sign each payload with HMAC-SHA256 using your webhook secret. Verify signature: compare header X-Signature with HMAC of raw payload body. Retry policy: 3 retries with exponential backoff on 4xx/5xx responses. Supported events: query.completed, usage.threshold, billing.updated, user.created. Pro and Enterprise plans only."
+    },
+    {
+        "id": "data-export",
+        "title": "Data Export",
+        "tags": [
+            "export",
+            "download",
+            "data",
+            "backup",
+            "json",
+            "csv",
+            "gdpr",
+            "portability"
+        ],
+        "content": "Export your data: Settings > Data Export. Available formats: JSON (full data), CSV (usage logs). Exports include: conversation history, API usage logs, billing history, account settings. Large exports are emailed as a download link within 1 hour. GDPR data portability requests are fulfilled within 30 days. Automated exports can be scheduled via API (Enterprise). Export links expire after 48 hours."
+    },
+    {
+        "id": "mobile-app",
+        "title": "Mobile Application",
+        "tags": [
+            "mobile",
+            "app",
+            "ios",
+            "android",
+            "phone",
+            "iphone",
+            "ipad",
+            "tablet",
+            "download",
+            "app store",
+            "play store"
+        ],
+        "content": "Download our mobile app: iOS App Store (iOS 14+) or Google Play Store (Android 9+). Features: dashboard overview, query history, usage monitoring, real-time alerts. Sign in with your existing account credentials or SSO. The mobile app uses the same API quotas as web/API access. Push notifications for usage threshold alerts and incident updates. Beta features available in TestFlight (iOS) and Google Play Beta."
+    },
+    {
+        "id": "sso",
+        "title": "Single Sign-On (SSO)",
+        "tags": [
+            "sso",
+            "single sign on",
+            "saml",
+            "oauth",
+            "okta",
+            "azure ad",
+            "google workspace",
+            "ldap",
+            "enterprise login"
+        ],
+        "content": "SSO is available on Enterprise plans. Supported providers: Okta, Azure AD, Google Workspace, any SAML 2.0 provider. Setup requires: (1) Your Identity Provider (IdP) metadata or SSML URL. (2) Entity ID and ACS URL from our settings. (3) Attribute mapping (email, name, role). Configuration: Contact your account manager or email sso-setup@example.com. Test SSO before going live using the 'Test Connection' button. Individual username/password login can be disabled after SSO is confirmed."
+    },
+    {
+        "id": "uptime-status",
+        "title": "System Status and Uptime",
+        "tags": [
+            "status",
+            "outage",
+            "downtime",
+            "incident",
+            "maintenance",
+            "slow",
+            "not working",
+            "server down",
+            "degraded"
+        ],
+        "content": "Check real-time system status at status.example.com. Subscribe to email/SMS alerts for incidents. Current components monitored: API endpoint, dashboard, webhooks, analytics. Incident severity: P1 (full outage) → updates every 15 min, P2 (degraded) → hourly updates, P3 (minor) → end of day. Scheduled maintenance windows are posted 72 hours in advance. Historical uptime data available via API. Enterprise customers receive direct phone alerts for P1 incidents."
+    },
+    {
+        "id": "gdpr-compliance",
+        "title": "GDPR and Data Privacy",
+        "tags": [
+            "gdpr",
+            "privacy",
+            "data protection",
+            "compliance",
+            "dpa",
+            "personal data",
+            "eu",
+            "europe",
+            "regulation",
+            "dsar"
+        ],
+        "content": "We are GDPR compliant. Data stored in EU (Frankfurt) and US (Virginia) regions based on your account setting. DPA (Data Processing Agreement) available for Enterprise. Your rights: access, rectification, erasure, portability, restriction, objection. Submit DSAR (Data Subject Access Request): privacy@example.com or Settings > Privacy > Submit Request. Response within 30 days. We use industry-standard encryption: TLS 1.3 in transit, AES-256 at rest. Sub-processors listed at example.com/sub-processors."
+    },
+    {
+        "id": "billing-invoices",
+        "title": "Billing and Invoices",
+        "tags": [
+            "invoice",
+            "bill",
+            "payment",
+            "credit card",
+            "receipt",
+            "tax",
+            "vat",
+            "charge",
+            "failed payment",
+            "dunning"
+        ],
+        "content": "View invoices: Settings > Billing > Invoice History. Invoices are emailed on the 1st of each month. Accepted payment methods: Visa, Mastercard, Amex, PayPal, bank transfer (Enterprise). Update payment method: Settings > Billing > Payment Method. Failed payments: we retry 3 times over 7 days, then account is downgraded to Free. Tax invoices with VAT available for EU customers — add VAT number in billing settings. For billing disputes, contact billing@example.com within 60 days."
+    }
+]
